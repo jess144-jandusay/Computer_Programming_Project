@@ -1,0 +1,87 @@
+
+{% extends "base.html" %}
+
+{% block title %}Methodology | Wind Research{% endblock %}
+
+{% block content %}
+
+<section class="page-heading">
+    <p class="eyebrow">RESEARCH PROCESS</p>
+    <h1>Methodology</h1>
+</section>
+
+<section class="card">
+    <h2>1. Research Design</h2>
+    <p>
+        This project uses a quantitative observational approach
+        to examine associations between wind speed and measured
+        structural response in a wind turbine.
+    </p>
+</section>
+
+<section class="card">
+    <h2>2. Data Source</h2>
+    <p>
+        The research uses the Björkö Wind Turbine Version 1
+        Structural Health Monitoring dataset.
+    </p>
+    <p>
+        Source:
+        <a href="https://zenodo.org/records/8229534" target="_blank" rel="noopener">
+            Zenodo dataset record
+        </a>
+    </p>
+    <p>
+        License: Creative Commons Attribution 4.0 International,
+        subject to the terms of the dataset record.
+    </p>
+</section>
+
+<section class="card">
+    <h2>3. Research Variables</h2>
+    <ul>
+        <li>WS30: wind speed at 30 m</li>
+        <li>WSN: nacelle wind speed</li>
+        <li>TMBNS: tower base moment, North-South</li>
+        <li>TMBEW: tower base moment, East-West</li>
+        <li>NAX1: nacelle acceleration, X direction</li>
+        <li>NAZ1: nacelle acceleration, vertical direction</li>
+    </ul>
+    <p>
+        Confirm all channel definitions, units, calibration status,
+        and data availability against the supplied sensor metadata
+        before interpreting results.
+    </p>
+</section>
+
+<section class="card">
+    <h2>4. Data Processing</h2>
+    <p>
+        The data are loaded, inspected, checked for missing values
+        and duplicate records, and validated against the selected
+        measurement channels.
+    </p>
+</section>
+
+<section class="card">
+    <h2>5. Statistical Methods</h2>
+    <p>
+        Descriptive statistics include count, mean, median,
+        standard deviation, variance, range, interquartile range,
+        and skewness. Pearson correlation is used to examine
+        linear association between selected variables.
+    </p>
+</section>
+
+<section class="card">
+    <h2>6. Limitations</h2>
+    <p>
+        This dataset represents one turbine. Observed associations
+        do not establish causation. Vibration measurements alone
+        do not prove structural fatigue. Load or fatigue claims
+        require appropriate calibrated measurements and an
+        engineering model.
+    </p>
+</section>
+
+{% endblock %}

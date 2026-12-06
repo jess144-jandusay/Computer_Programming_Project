@@ -1,0 +1,6 @@
+data/*.csv
+venv/
+instance/
+__pycache__/
+*.pyc
+.env

@@ -1,0 +1,62 @@
+
+{% extends "base.html" %}
+
+{% block title %}Home | Wind Research{% endblock %}
+
+{% block content %}
+
+<section class="hero">
+    <div class="hero-content">
+        <p class="eyebrow">RENEWABLE ENERGY RESEARCH</p>
+
+        <h1>Understanding Wind Variability and Structural Response</h1>
+
+        <p>
+            Explore measured wind speed, tower bending moments,
+            and nacelle acceleration from a 45 kW wind turbine.
+        </p>
+
+        <div class="hero-buttons">
+            <a href="{{ url_for('register') }}" class="btn primary">
+                Get Started
+            </a>
+
+            <a href="{{ url_for('login') }}" class="btn secondary">
+                Sign In
+            </a>
+        </div>
+    </div>
+</section>
+
+<section class="section">
+    <p class="eyebrow">ABOUT THE PROJECT</p>
+    <h2>Research Overview</h2>
+
+    <div class="card-grid">
+        <article class="card">
+            <h3>Wind Variability</h3>
+            <p>Examine changes in measured wind speed.</p>
+        </article>
+
+        <article class="card">
+            <h3>Structural Loads</h3>
+            <p>Study measured tower bending moments.</p>
+        </article>
+
+        <article class="card">
+            <h3>Vibration</h3>
+            <p>Explore nacelle acceleration measurements.</p>
+        </article>
+    </div>
+</section>
+
+<section class="section">
+    <h2>Research Question</h2>
+    <p>
+        How are variations in wind speed associated with changes
+        in measured tower bending moments and nacelle acceleration
+        in a 45 kW wind turbine?
+    </p>
+</section>
+
+{% endblock %}

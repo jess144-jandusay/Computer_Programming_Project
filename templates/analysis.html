@@ -1,0 +1,479 @@
+
+{% extends "base.html" %}
+
+{% block title %}Research Analysis{% endblock %}
+
+{% block content %}
+
+<div class="page-heading">
+    <h1>Research Analysis</h1>
+    <p>
+        Statistical analysis of wind speed, tower bending moments,
+        and nacelle acceleration in a 45 kW wind turbine.
+    </p>
+</div>
+
+{% if error %}
+<div class="alert danger">
+    <strong>Analysis Error:</strong> {{ error }}
+</div>
+{% endif %}
+
+<!-- INTRODUCTION -->
+<section class="section">
+    <h2>Overview of the Analysis</h2>
+
+    <p>
+        This analysis examines the relationship between wind speed
+        and selected structural response measurements of the
+        Björkö wind turbine.
+    </p>
+
+    <p>
+        The selected variables include wind speed at 30 meters (WS30),
+        tower base moments in the North-South and East-West directions
+        (TMBNS and TMBEW), and nacelle acceleration measurements
+        (NAX1 and NAZ1).
+    </p>
+</section>
+
+<!-- DATASET INFORMATION -->
+<section class="section">
+    <h2>Dataset Information</h2>
+
+    <div class="stat-grid">
+
+        <div class="stat-card">
+            <h3>Records Analyzed</h3>
+            <p>{{ info.get('rows', 0) }}</p>
+        </div>
+
+        <div class="stat-card">
+            <h3>Variables</h3>
+            <p>{{ info.get('columns', [])|length }}</p>
+        </div>
+
+        <div class="stat-card">
+            <h3>Duplicate Rows Removed</h3>
+            <p>{{ info.get('duplicate_rows_removed', 0) }}</p>
+        </div>
+
+        <div class="stat-card">
+            <h3>Preview Limit</h3>
+            <p>{{ info.get('preview_limit', 100000) }}</p>
+        </div>
+
+    </div>
+
+    <p>
+        <strong>Data limitation:</strong>
+        The current analysis uses up to 100,000 valid records
+        as a preview of the dataset. Results should not be
+        interpreted as calculations from the complete dataset.
+    </p>
+</section>
+
+<!-- DESCRIPTIVE STATISTICS -->
+<section class="section">
+    <h2>Descriptive Statistical Analysis</h2>
+
+    <p>
+        Descriptive statistics summarize the distribution and
+        variability of each selected sensor measurement.
+    </p>
+
+    {% if stats %}
+
+    <div class="table-wrapper">
+        <table>
+            <thead>
+                <tr>
+                    <th>Statistic</th>
+                    {% for sensor in stats.keys() %}
+                    <th>{{ sensor }}</th>
+                    {% endfor %}
+                </tr>
+            </thead>
+
+            <tbody>
+
+                <tr>
+                    <td>Count</td>
+                    {% for sensor, values in stats.items() %}
+                    <td>{{ values.count }}</td>
+                    {% endfor %}
+                </tr>
+
+                <tr>
+                    <td>Mean</td>
+                    {% for sensor, values in stats.items() %}
+                    <td>{{ "%.4f"|format(values.mean) }}</td>
+                    {% endfor %}
+                </tr>
+
+                <tr>
+                    <td>Median</td>
+                    {% for sensor, values in stats.items() %}
+                    <td>{{ "%.4f"|format(values.median) }}</td>
+                    {% endfor %}
+                </tr>
+
+                <tr>
+                    <td>Standard Deviation</td>
+                    {% for sensor, values in stats.items() %}
+                    <td>{{ "%.4f"|format(values.std) }}</td>
+                    {% endfor %}
+                </tr>
+
+                <tr>
+                    <td>Variance</td>
+                    {% for sensor, values in stats.items() %}
+                    <td>{{ "%.4f"|format(values.variance) }}</td>
+                    {% endfor %}
+                </tr>
+
+                <tr>
+                    <td>Minimum</td>
+                    {% for sensor, values in stats.items() %}
+                    <td>{{ "%.4f"|format(values.minimum) }}</td>
+                    {% endfor %}
+                </tr>
+
+                <tr>
+                    <td>Maximum</td>
+                    {% for sensor, values in stats.items() %}
+                    <td>{{ "%.4f"|format(values.maximum) }}</td>
+                    {% endfor %}
+                </tr>
+
+                <tr>
+                    <td>Range</td>
+                    {% for sensor, values in stats.items() %}
+                    <td>{{ "%.4f"|format(values.range) }}</td>
+                    {% endfor %}
+                </tr>
+
+                <tr>
+                    <td>First Quartile (Q1)</td>
+                    {% for sensor, values in stats.items() %}
+                    <td>{{ "%.4f"|format(values.q1) }}</td>
+                    {% endfor %}
+                </tr>
+
+                <tr>
+                    <td>Third Quartile (Q3)</td>
+                    {% for sensor, values in stats.items() %}
+                    <td>{{ "%.4f"|format(values.q3) }}</td>
+                    {% endfor %}
+                </tr>
+
+                <tr>
+                    <td>Interquartile Range (IQR)</td>
+                    {% for sensor, values in stats.items() %}
+                    <td>{{ "%.4f"|format(values.iqr) }}</td>
+                    {% endfor %}
+                </tr>
+
+                <tr>
+                    <td>Skewness</td>
+                    {% for sensor, values in stats.items() %}
+                    <td>{{ "%.4f"|format(values.skewness) }}</td>
+                    {% endfor %}
+                </tr>
+
+            </tbody>
+        </table>
+    </div>
+
+    {% else %}
+    <p>No descriptive statistics are available.</p>
+    {% endif %}
+</section>
+
+<!-- CORRELATION ANALYSIS -->
+<section class="section">
+    <h2>Correlation Analysis</h2>
+
+    <p>
+        Pearson correlation is used to examine the direction
+        and strength of linear associations between wind speed
+        and the selected structural response variables.
+    </p>
+
+    {% if correlations %}
+
+    <div class="table-wrapper">
+        <table>
+            <thead>
+                <tr>
+                    <th>Variable Relationship</th>
+                    <th>Correlation Coefficient</th>
+                    <th>Interpretation</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for name, value in correlations.items() %}
+
+                <tr>
+                    <td>
+                        {{ name|replace('_vs_', ' vs ') }}
+                    </td>
+
+                    <td>
+                        {% if value is not none %}
+                            {{ "%.4f"|format(value) }}
+                        {% else %}
+                            N/A
+                        {% endif %}
+                    </td>
+
+                    <td>
+                        {% if value is none %}
+                            Not available
+                        {% elif value >= 0.7 %}
+                            Strong positive association
+                        {% elif value >= 0.3 %}
+                            Moderate positive association
+                        {% elif value > 0 %}
+                            Weak positive association
+                        {% elif value <= -0.7 %}
+                            Strong negative association
+                        {% elif value <= -0.3 %}
+                            Moderate negative association
+                        {% elif value < 0 %}
+                            Weak negative association
+                        {% else %}
+                            No linear association
+                        {% endif %}
+                    </td>
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+        </table>
+    </div>
+
+    {% else %}
+    <p>No correlation results are available.</p>
+    {% endif %}
+
+    <p>
+        <em>
+            Correlation indicates association, not causation.
+            These coefficients do not establish that wind speed
+            directly causes a structural response.
+        </em>
+    </p>
+</section>
+
+<!-- WIND GROUP COMPARISON -->
+<section class="section">
+    <h2>Wind Speed Group Comparison</h2>
+
+    {% if comparison and comparison.get('median_wind_speed') is not none %}
+
+    <p>
+        The dataset is divided into lower and higher wind-speed
+        groups using the median wind speed as the dividing value.
+    </p>
+
+    <div class="stat-grid">
+
+        <div class="stat-card">
+            <h3>Median Wind Speed</h3>
+            <p>{{ "%.4f"|format(comparison.median_wind_speed) }} m/s</p>
+        </div>
+
+        <div class="stat-card">
+            <h3>Lower Wind Group</h3>
+            <p>{{ comparison.lower_group_count }}</p>
+        </div>
+
+        <div class="stat-card">
+            <h3>Higher Wind Group</h3>
+            <p>{{ comparison.higher_group_count }}</p>
+        </div>
+
+    </div>
+
+    <div class="table-wrapper">
+        <table>
+            <thead>
+                <tr>
+                    <th>Measurement</th>
+                    <th>Lower Wind Mean</th>
+                    <th>Higher Wind Mean</th>
+                    <th>Lower Group Count</th>
+                    <th>Higher Group Count</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for sensor, values in comparison.lower_group.items() %}
+
+                <tr>
+                    <td>{{ sensor }}</td>
+
+                    <td>
+                        {% if values.lower_wind_mean is not none %}
+                            {{ "%.4f"|format(values.lower_wind_mean) }}
+                        {% else %}
+                            N/A
+                        {% endif %}
+                    </td>
+
+                    <td>
+                        {% if values.higher_wind_mean is not none %}
+                            {{ "%.4f"|format(values.higher_wind_mean) }}
+                        {% else %}
+                            N/A
+                        {% endif %}
+                    </td>
+
+                    <td>{{ values.lower_wind_count }}</td>
+                    <td>{{ values.higher_wind_count }}</td>
+                </tr>
+
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    {% else %}
+    <p>Wind speed group comparison is not available.</p>
+    {% endif %}
+</section>
+
+<!-- GRAPHICAL ANALYSIS -->
+<section class="section">
+    <h2>Graphical Analysis</h2>
+
+    <p>
+        The following graphs provide visual representations
+        of wind speed distribution and its relationship with
+        selected structural response measurements.
+    </p>
+
+    {% if graphs %}
+
+    <div class="card-grid">
+
+        {% for graph in graphs %}
+
+        <div class="card">
+
+            <h3>
+                {{ graph.split('/')[-1]
+                    .replace('_', ' ')
+                    .replace('.png', '')
+                    .title() }}
+            </h3>
+
+            <img
+                src="{{ url_for('static', filename=graph) }}"
+                alt="Research analysis graph"
+                class="graph-image"
+                style="width: 100%; height: auto;"
+                loading="lazy"
+            >
+
+        </div>
+
+        {% endfor %}
+
+    </div>
+
+    {% else %}
+    <p>No graphs are available.</p>
+    {% endif %}
+</section>
+
+<!-- ANIMATION ANALYSIS -->
+<section class="section">
+    <h2>Animation Analysis</h2>
+
+    {% if animations %}
+
+    <div class="card-grid">
+
+        {% for animation in animations %}
+
+            {% if animation %}
+
+            <div class="card">
+
+                <h3>
+                    {{ animation.split('/')[-1]
+                        .replace('_', ' ')
+                        .replace('.html', '')
+                        .title() }}
+                </h3>
+
+                <iframe
+                    src="{{ url_for('static', filename=animation) }}"
+                    width="100%"
+                    height="450"
+                    frameborder="0"
+                    loading="lazy"
+                    title="Research animation">
+                </iframe>
+
+            </div>
+
+            {% endif %}
+
+        {% endfor %}
+
+    </div>
+
+    {% else %}
+    <p>No animations are available.</p>
+    {% endif %}
+</section>
+
+<!-- CONCLUSION -->
+<section class="section">
+    <h2>Analysis Notes</h2>
+
+    <p>
+        The statistical summaries, correlation coefficients,
+        wind-speed group comparisons, and visualizations are
+        intended to describe patterns in the selected dataset.
+    </p>
+
+    <p>
+        Further interpretation should consider sensor units,
+        measurement quality, missing observations, and the
+        limitations of using a single turbine dataset.
+    </p>
+</section>
+
+<!-- NAVIGATION -->
+<section class="section">
+    <h2>Continue Exploring</h2>
+
+    <div class="card-grid">
+
+        <div class="card">
+            <h3>Research Dashboard</h3>
+            <p>Return to the main research dashboard.</p>
+            <a href="{{ url_for('dashboard') }}" class="btn primary">
+                Dashboard
+            </a>
+        </div>
+
+        <div class="card">
+            <h3>Dataset Information</h3>
+            <p>View the dataset preview and sensor metadata.</p>
+            <a href="{{ url_for('dataset') }}" class="btn primary">
+                View Dataset
+            </a>
+        </div>
+
+    </div>
+</section>
+
+{% endblock %}

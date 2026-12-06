@@ -1,0 +1,356 @@
+
+{% extends "base.html" %}
+
+{% block title %}Dataset Information{% endblock %}
+
+{% block content %}
+
+<div class="page-heading">
+    <h1>Dataset Information</h1>
+    <p>
+        Explore the dataset, selected sensor measurements,
+        and sensor metadata used in this research.
+    </p>
+</div>
+
+{% if error %}
+<div class="alert danger">
+    <strong>Dataset Error:</strong> {{ error }}
+</div>
+{% endif %}
+
+<!-- DATASET INTRODUCTION -->
+<section class="section">
+    <h2>About the Dataset</h2>
+
+    <p>
+        This research uses the Björkö Wind Turbine Version 1
+        Structural Health Monitoring dataset.
+    </p>
+
+    <p>
+        The dataset contains measurements collected from a
+        45 kW wind turbine. The selected variables are used
+        to investigate the relationship between wind speed
+        and structural response.
+    </p>
+
+    <p>
+        <strong>Dataset source:</strong>
+        <a href="https://zenodo.org/records/8229534"
+           target="_blank"
+           rel="noopener noreferrer">
+            Björkö Wind Turbine Dataset – Zenodo
+        </a>
+    </p>
+
+    <p>
+        <strong>DOI:</strong>
+        10.5281/zenodo.8229534
+    </p>
+
+    <p>
+        <strong>License:</strong> Creative Commons Attribution 4.0
+        International (CC BY 4.0).
+    </p>
+</section>
+
+<!-- DATASET SUMMARY -->
+<section class="section">
+    <h2>Dataset Summary</h2>
+
+    <div class="stat-grid">
+
+        <div class="stat-card">
+            <h3>Records Analyzed</h3>
+            <p>{{ info.get('rows', 0) }}</p>
+        </div>
+
+        <div class="stat-card">
+            <h3>Selected Variables</h3>
+            <p>{{ info.get('columns', [])|length }}</p>
+        </div>
+
+        <div class="stat-card">
+            <h3>Duplicate Rows Removed</h3>
+            <p>{{ info.get('duplicate_rows_removed', 0) }}</p>
+        </div>
+
+        <div class="stat-card">
+            <h3>Preview Limit</h3>
+            <p>{{ info.get('preview_limit', 100000) }}</p>
+        </div>
+
+    </div>
+
+    <p>
+        <strong>Analysis limitation:</strong>
+        The application currently analyzes a preview of up to
+        100,000 valid records. It does not represent the complete
+        original dataset.
+    </p>
+</section>
+
+<!-- SELECTED SENSOR VARIABLES -->
+<section class="section">
+    <h2>Selected Sensor Variables</h2>
+
+    <div class="table-wrapper">
+        <table>
+            <thead>
+                <tr>
+                    <th>Variable</th>
+                    <th>Description</th>
+                    <th>Unit</th>
+                    <th>Research Purpose</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                <tr>
+                    <td><strong>WS30</strong></td>
+                    <td>Wind speed at 30 meters</td>
+                    <td>m/s</td>
+                    <td>Measures wind conditions.</td>
+                </tr>
+
+                <tr>
+                    <td><strong>TMBNS</strong></td>
+                    <td>Tower base moment North-South</td>
+                    <td>Nm</td>
+                    <td>Represents tower bending response in the North-South direction.</td>
+                </tr>
+
+                <tr>
+                    <td><strong>TMBEW</strong></td>
+                    <td>Tower base moment East-West</td>
+                    <td>Nm</td>
+                    <td>Represents tower bending response in the East-West direction.</td>
+                </tr>
+
+                <tr>
+                    <td><strong>NAX1</strong></td>
+                    <td>Nacelle acceleration X</td>
+                    <td>m/s²</td>
+                    <td>Measures nacelle acceleration along the X-axis.</td>
+                </tr>
+
+                <tr>
+                    <td><strong>NAZ1</strong></td>
+                    <td>Nacelle acceleration vertical</td>
+                    <td>m/s²</td>
+                    <td>Measures vertical nacelle acceleration.</td>
+                </tr>
+
+            </tbody>
+        </table>
+    </div>
+
+    <p>
+        Sensor descriptions and units should be checked against
+        the original dataset metadata before final interpretation.
+    </p>
+</section>
+
+<!-- DATASET PREVIEW -->
+<section class="section">
+    <h2>Dataset Preview</h2>
+
+    <p>
+        The table below displays the first available records
+        from the selected dataset variables.
+    </p>
+
+    {% if preview %}
+
+    <div class="table-wrapper">
+        <table>
+            <thead>
+                <tr>
+                    {% for column in info.get('columns', []) %}
+                    <th>{{ column }}</th>
+                    {% endfor %}
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for row in preview %}
+                <tr>
+                    {% for column in info.get('columns', []) %}
+                    <td>{{ row.get(column, '') }}</td>
+                    {% endfor %}
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <p>
+        <em>
+            This is only a small preview of the analyzed records.
+        </em>
+    </p>
+
+    {% else %}
+    <p>No dataset preview is currently available.</p>
+    {% endif %}
+</section>
+
+<!-- DATA QUALITY -->
+<section class="section">
+    <h2>Data Quality Information</h2>
+
+    <div class="table-wrapper">
+        <table>
+            <thead>
+                <tr>
+                    <th>Data Quality Measure</th>
+                    <th>Result</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                <tr>
+                    <td>Number of Records</td>
+                    <td>{{ info.get('rows', 0) }}</td>
+                </tr>
+
+                <tr>
+                    <td>Number of Selected Variables</td>
+                    <td>{{ info.get('columns', [])|length }}</td>
+                </tr>
+
+                <tr>
+                    <td>Duplicate Rows Removed</td>
+                    <td>{{ info.get('duplicate_rows_removed', 0) }}</td>
+                </tr>
+
+                <tr>
+                    <td>Analysis Preview</td>
+                    <td>
+                        {% if info.get('is_preview', True) %}
+                            Yes
+                        {% else %}
+                            No
+                        {% endif %}
+                    </td>
+                </tr>
+
+                <tr>
+                    <td>Missing Values</td>
+                    <td>{{ info.get('missing_values', 'Not available') }}</td>
+                </tr>
+
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<!-- SENSOR METADATA -->
+<section class="section">
+    <h2>Sensor Metadata</h2>
+
+    <p>
+        The metadata file provides additional information about
+        the sensors and their recorded measurements.
+    </p>
+
+    {% if metadata %}
+
+    <div class="table-wrapper">
+        <table>
+            <thead>
+                <tr>
+                    {% for key in metadata[0].keys() %}
+                    <th>{{ key }}</th>
+                    {% endfor %}
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for row in metadata %}
+                <tr>
+                    {% for key in metadata[0].keys() %}
+                    <td>{{ row.get(key, '') }}</td>
+                    {% endfor %}
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    {% else %}
+    <p>
+        Sensor metadata could not be loaded. Check that
+        Bjorko_Sensors_Specs_Metadata.csv exists in the data folder.
+    </p>
+    {% endif %}
+</section>
+
+<!-- DATASET LIMITATIONS -->
+<section class="section">
+    <h2>Dataset Limitations</h2>
+
+    <ul>
+        <li>
+            The study focuses on measurements from one wind turbine.
+        </li>
+
+        <li>
+            The current application uses a limited data preview
+            rather than the entire dataset.
+        </li>
+
+        <li>
+            Sensor measurements may contain missing values or
+            measurement limitations.
+        </li>
+
+        <li>
+            Correlation results describe associations and do not
+            prove cause-and-effect relationships.
+        </li>
+
+        <li>
+            Sensor units and measurement specifications should
+            be verified using the original metadata.
+        </li>
+    </ul>
+</section>
+
+<!-- NAVIGATION -->
+<section class="section">
+    <h2>Explore More</h2>
+
+    <div class="card-grid">
+
+        <div class="card">
+            <h3>Research Dashboard</h3>
+            <p>View the research overview and summary statistics.</p>
+            <a href="{{ url_for('dashboard') }}" class="btn primary">
+                Dashboard
+            </a>
+        </div>
+
+        <div class="card">
+            <h3>Research Analysis</h3>
+            <p>Explore statistical results and visualizations.</p>
+            <a href="{{ url_for('analysis_page') }}" class="btn primary">
+                View Analysis
+            </a>
+        </div>
+
+        <div class="card">
+            <h3>Methodology</h3>
+            <p>Read the research design and procedures.</p>
+            <a href="{{ url_for('methodology') }}" class="btn primary">
+                View Methodology
+            </a>
+        </div>
+
+    </div>
+</section>
+
+{% endblock %}
